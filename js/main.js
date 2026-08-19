@@ -24,6 +24,20 @@
     document.documentElement.style.scrollbarWidth = 'none';
   }
 
+  /* ── 뷰포트 핏 (사용자 교정: "풀사이즈가 아니면 잘린다") ──
+     스테이지는 16:9(56.25vw) 고정 — 탭바·독이 있는 보통 창에선 높이가 모자라 잘린다.
+     창 높이에 맞춰 전체 zoom 균등 축소(가로 여백은 html 블랙 = 시네마 레터박스, 중앙 정렬).
+     전체화면·정확 16:9 이상이면 zoom 1 = 원래 그대로. 루프 녹화(1920×1080)도 자동으로 1. */
+  const deck = document.getElementById('deck');
+  let FITZ = 1;
+  const fitViewport = () => {
+    FITZ = Math.min(1, innerHeight / (innerWidth * 0.5625));
+    deck.style.zoom = FITZ;
+    deck.style.marginLeft = FITZ < 1 ? ((1 - FITZ) * innerWidth / (2 * FITZ)).toFixed(1) + 'px' : '';
+  };
+  fitViewport();
+  addEventListener('resize', fitViewport);
+
   gsap.registerPlugin(ScrollTrigger);
   const EXPO = 'expo.out';
   const VEC = window.VEC || { logoPages: [], logo: {} };
@@ -130,14 +144,16 @@
     // 맨 아랫줄에 속한 런들 중 "가장 오른쪽 끝" 뒤에 배치 — rect 기반(transform 안전).
     // hFac: 기준 높이 대비 커서 비율(하단 정렬) — 대형 로고 옆 커서 과대 방지
     const place = () => {
+      const z = FITZ || 1;                 // 뷰포트 핏 zoom: rect는 시각 px, style은 zoom 전 px
       const pr = pg.getBoundingClientRect();
       const rs = runs.map(r => r.getBoundingClientRect());
       const bot = Math.max(...rs.map(r => r.top));
       const line = rs.filter(r => bot - r.top < r.height * 0.6);
       const last = line.reduce((a, b) => (b.right > a.right ? b : a));
-      const h = last.height * hFac;
-      cur.style.left = (last.right - pr.left + h * 0.22) + 'px';
-      cur.style.top = (last.top - pr.top + (last.height - h) - last.height * (opts.up || 0)) + 'px';
+      const lh = last.height / z;
+      const h = lh * hFac;
+      cur.style.left = ((last.right - pr.left) / z + h * 0.22) + 'px';
+      cur.style.top = ((last.top - pr.top) / z + (lh - h) - lh * (opts.up || 0)) + 'px';
       cur.style.height = h + 'px';
       cur.style.width = (h * (opts.wFac || 0.52)) + 'px';
     };
