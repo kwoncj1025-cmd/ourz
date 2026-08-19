@@ -1,0 +1,30 @@
+/* 모션 레이어 v3 — 등장 상태는 전부 GSAP이 인라인으로 구동.
+   CSS는 정적 보조(글리치 오버레이)만. JS 미실행/축소 모션 시 원본 그대로 표시. */
+
+.glitch-overlay {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg,
+    rgba(255,255,255,.035) 0, rgba(255,255,255,.035) .1vw,
+    transparent .1vw, transparent .31vw);
+  mix-blend-mode: overlay;
+  animation: scan 8s linear infinite;
+}
+@keyframes scan { to { transform: translateY(.62vw); } }
+
+/* 앱 스크린 오버레이 v2 — JS 생성(main.js apScreen), 정지 상태에선 원본 화면만 남는다.
+   실측 스크린 인셋으로 클립 — 프레임·베젤은 절대 가리지도 움직이지도 않는다. */
+.apscreen { position: absolute; pointer-events: none; overflow: hidden;
+  background: #f9f9f9; opacity: 0; }
+
+/* 블록 커서 — 코드 페이지(p36·p43)에서 JS가 생성. 정지 상태에선 존재하지 않는다. */
+.tcur {
+  position: absolute; pointer-events: none; background: #9b312d;
+  animation: curblink 1.06s steps(1) infinite;
+}
+@keyframes curblink { 50% { opacity: 0; } }
+
+/* (전환 오버레이 CSS 삭제됨 — 릴레이·와이프 모두 사용자 반려, 재도입 금지) */
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch-overlay { animation: none; }
+}
